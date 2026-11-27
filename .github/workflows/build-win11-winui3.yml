@@ -47,7 +47,7 @@ jobs:
         shell: pwsh
         run: dotnet restore Win11-WinUI3/HavRate.WinUI3/HavRate.WinUI3.csproj -r ${{ matrix.rid }}
 
-      - name: Publish Self-Contained Unpackaged (${{ matrix.arch }})
+      - name: Publish Slim Self-Contained Unpackaged (${{ matrix.arch }})
         shell: pwsh
         run: |
           dotnet publish Win11-WinUI3/HavRate.WinUI3/HavRate.WinUI3.csproj `
@@ -55,16 +55,16 @@ jobs:
             -p:PublishProfile=${{ matrix.rid }} `
             -o dist/HavRate-Win11-Portable-${{ matrix.arch }}
 
-      - name: Zip Portable Bundle
-        shell: pwsh
-        run: |
-          Compress-Archive -Path "dist/HavRate-Win11-Portable-${{ matrix.arch }}/*" -DestinationPath "dist/HavRate-Win11-WinUI3-Portable-${{ matrix.arch }}.zip" -Force
+          $bytes = (Get-ChildItem "dist/HavRate-Win11-Portable-${{ matrix.arch }}" -Recurse -File | Measure-Object -Property Length -Sum).Sum
+          $mb = [math]::Round($bytes / 1MB, 2)
+          Write-Host "Slimmed Portable (${{ matrix.arch }}) uncompressed size: $mb MB"
 
-      - name: Upload Portable Artifact
+      - name: Upload Portable Artifact (Single Zip, Max Compression)
         uses: actions/upload-artifact@v4
         with:
           name: HavRate-Win11-WinUI3-Portable-${{ matrix.arch }}
-          path: dist/HavRate-Win11-WinUI3-Portable-${{ matrix.arch }}.zip
+          path: dist/HavRate-Win11-Portable-${{ matrix.arch }}
+          compression-level: 9
 
   build-win11-msix:
     name: Win11 Packaged MSIX (${{ matrix.arch }})
@@ -112,3 +112,4 @@ jobs:
         with:
           name: HavRate-Win11-WinUI3-MSIX-${{ matrix.arch }}
           path: Win11-WinUI3/HavRate.WinUI3/AppPackages/${{ matrix.arch }}/**/*.msix
+          compression-level: 9

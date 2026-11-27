@@ -33,6 +33,7 @@
 
     <!-- Bundle Windows App SDK runtime so both Unpackaged portable and sideloaded MSIX run cleanly out-of-the-box -->
     <WindowsAppSDKSelfContained Condition="'$(WindowsAppSDKSelfContained)' == ''">true</WindowsAppSDKSelfContained>
+    <SatelliteResourceLanguages>zh-CN;en-US</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Debug-MSIX'">
@@ -56,7 +57,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260804001" />
+    <!-- Pin Windows App SDK 1.7.9 (slim, mature WinUI 3 runtime without unused 1.8+ ONNX/DirectML AI payloads) -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.260224002" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.6901" />
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
@@ -87,5 +89,18 @@
   <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
     <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
   </PropertyGroup>
+
+  <!-- Lossless slimming for Unpackaged Publish: strip unused non-Chinese/English .mui locale folders and PDB symbols -->
+  <Target Name="SlimUnpackagedPublishOutput" AfterTargets="Publish" Condition="'$(WindowsPackageType)' == 'None' And '$(PublishDir)' != ''">
+    <ItemGroup>
+      <_UnusedMuiFiles
+        Include="$(PublishDir)*\*.mui"
+        Exclude="$(PublishDir)zh-*\*.mui;$(PublishDir)en-*\*.mui;$(PublishDir)en\*.mui" />
+      <_UnusedLocaleDirs Include="@(_UnusedMuiFiles->'%(RootDir)%(Directory)')" />
+      <_PublishPdbFiles Include="$(PublishDir)**\*.pdb" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_UnusedLocaleDirs)" />
+    <Delete Files="@(_PublishPdbFiles)" />
+  </Target>
 
 </Project>

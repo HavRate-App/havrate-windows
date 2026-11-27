@@ -1,32 +1,22 @@
 # 哈夫币折算器 (HavRate Windows)
 
-**平台版本**：Windows（当前仓库） ｜ [iOS / iPadOS / macOS (havrate-apple)](https://github.com/HavRate-App/havrate-apple) ｜ [Android (havrate-android)](https://github.com/HavRate-App/havrate-android)
+**平台版本**：Windows 11 主力版（当前仓库） ｜ [Windows 历代经典版 (havrate-windows-legacy)](https://github.com/HavRate-App/havrate-windows-legacy) ｜ [iOS / iPadOS / macOS (havrate-apple)](https://github.com/HavRate-App/havrate-apple) ｜ [Android (havrate-android)](https://github.com/HavRate-App/havrate-android)
 
-一款面向不同 Windows 时代的**纯正原生离线工具系列**——按每个时代当年的微软官方技术栈与设计规范打造真实兼容版本，同时共享同一套高精度折算引擎与皮肤规范，保证全平台计算与备注结果 100% 一致。
+一款基于 **C# + WinUI 3 (Windows App SDK)** 开发的 **Windows 11 原生离线工具应用**，遵循微软 **Fluent 2** 设计规范，用于快速完成哈夫币与人民币金额折算、账号资产配置记录以及一键生成结构化交易备注。
 
 > 所有折算均在本机离线完成，**不申请网络能力、不联网、不追踪、不收集任何个人数据**；历史记录与偏好设置仅保存在本机。
 
----
-
-## Windows 历代原生兼容路线图
-
-| 时代版本 | 官方设计规范 | 技术栈 | 目标架构 / 分发形态 | 状态 |
-| :--- | :--- | :--- | :--- | :--- |
-| **Windows 11（主力旗舰）** | **Fluent 2** | **WinUI 3 + Windows App SDK (.NET 8)** | **`x64` / `ARM64`**（便携版 `.exe` + `MSIX` 双形态） | ✅ 已完成 |
-| **Windows 10** | **Fluent 1.0 (MDL2)** | **UWP + WinUI 2**（商店版 + 桌面 `.exe` 形态） | `x64` / `ARM64` / `x86` | 🔜 规划中 |
-| **Windows Vista / 7** | **Windows Aero** | **WPF (.NET Framework)** + DWM Aero Glass | `x64` / `x86` | 🔜 规划中 |
-| **Windows XP** | **Luna（露娜）** | **WinForms (.NET Framework)** + ComCtl32 v6 | `x86` | 🔜 规划中 |
-| **Windows 95 / 98 / 2000** | **Windows Classic** | **纯原生 Win32 API (C/C++)**，Subsystem `4.0` | `x86`（零运行时依赖） | 🔜 规划中 |
+> 需要在 **Windows 10 / Windows 7 / Windows XP / Windows 95–2000** 上运行？请前往姊妹仓库 [havrate-windows-legacy](https://github.com/HavRate-App/havrate-windows-legacy)（按每个时代当年的微软官方设计规范与原生技术分别打造：Fluent 1.0 / Aero / Luna / Classic）。
 
 ---
 
-## Windows 11 主力版特性（WinUI 3 / Fluent 2）
+## 功能特性
 
-### 1. 纯正 Windows 11 原生体验
-- **Mica 云母背景 + 沉浸式标题栏**：自然融入系统壁纸，标题栏支持高 DPI（含 Surface ARM64 200% 缩放）并内置**一键窗口置顶（Always-on-Top，`Ctrl+Shift+T`）**。
+### 1. 纯正 Windows 11 Fluent 2 体验
+- **Mica 云母背景 + 沉浸式标题栏**：自然融入系统壁纸，标题栏自适应高 DPI（含 Surface ARM64 200% 缩放）并内置**一键窗口置顶（Always-on-Top，`Ctrl+Shift+T`）**。
 - **自适应 `NavigationView` 导航**：宽屏展开左侧栏、窄屏自动折叠，`折算历史`与`实验室`带实时 `InfoBadge` 计数徽章。
 - **主题与系统强调色**：完整支持 **浅色 / 深色 / 跟随系统**，实时同步标题栏控制按钮配色并遵循 Windows 系统强调色与等宽数字排版（Tabular Figures）。
-- **原生 Windows on ARM64**：零第三方非托管 x86 依赖，原生编译 `win-x64` 与 `win-arm64`。
+- **原生双架构（`x64` & `ARM64`）+ 无痛瘦身自包含**：零第三方非托管 x86 依赖，原生编译 `win-x64` 与 `win-arm64`，已剔除非中英文语言包、调试符号及冗余 AI 组件，独立便携版免装运行时双击即用。
 
 ### 2. 完整对齐 Apple / Android 业务能力
 - **纯币折算**：自适应双栏/单栏布局，支持 **无 / `K`（千）/ `M`（百万）/ `B`（十亿）** 单位切换与任意精度精确十进制运算（`ExactDecimal`）。
@@ -46,10 +36,23 @@
 
 ---
 
-## 快速构建与运行（Windows 11 x64 / ARM64）
+## 环境要求与技术栈
+
+| 项目 | 版本 / 说明 |
+| :--- | :--- |
+| 语言与框架 | C# 12 + WinUI 3（Windows App SDK `1.7.9` / `.NET 8`） |
+| 支持系统 | Windows 11（推荐） / Windows 10 1809+ |
+| 支持架构 | 原生 `x64` / `ARM64`（另支持 `x86`） |
+| 分发形态 | 独立便携版（Unpackaged `.exe`）与 MSIX 安装包双形态 |
+| 精度计算 | 自定义 `ExactDecimal`（`BigInteger` 精确有理数运算，与 Apple / Android 100% 一致） |
+| 本地持久化 | 离线本地 JSON 文件（零外部依赖、零网络权限） |
+
+---
+
+## 快速构建与运行
 
 ### 环境要求
-- Windows 10 1809+ 或 Windows 11（推荐 Windows 11 x64 / Windows 11 on ARM64）
+- Windows 10 1809+ 或 Windows 11（x64 / ARM64）
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - 如使用 IDE：Visual Studio 2022（17.12+），勾选 **Windows 应用开发（WinUI 3）** 工作负载
 
@@ -82,14 +85,14 @@ dotnet publish Win11-WinUI3\HavRate.WinUI3\HavRate.WinUI3.csproj -c Release -p:P
 msbuild HavRate.Windows.sln /t:Restore /p:Configuration=Release-MSIX /p:Platform=x64
 msbuild HavRate.Windows.sln /p:Configuration=Release-MSIX /p:Platform=x64 /p:GenerateAppxPackageOnBuild=true
 ```
-> 如需用于本地侧载签名或上架 Microsoft Store，请在 `Package.appxmanifest` 中替换 `Publisher` 并配置自己的代码签名证书（`*.pfx` 已加入 `.gitignore`，切勿提交到仓库）。
+> 如需本地侧载测试或上架 Microsoft Store，请在 `Package.appxmanifest` 中替换 `Publisher` 并配置代码签名证书（上传至 Microsoft Store 时将由商店自动签名；`*.pfx` 已加入 `.gitignore`，切勿提交到仓库）。
 
 ---
 
 ## 项目结构
 
 ```text
-Windows/
+.
 ├── HavRate.Windows.sln                         # Visual Studio 解决方案
 ├── .github/workflows/build-win11-winui3.yml    # GitHub Actions 自动测试与双形态双架构打包
 ├── spec/calc_test_vectors.json                 # 跨平台共享折算测试向量
