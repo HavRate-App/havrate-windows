@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "HavRate (Unpackaged)": {
+      "commandName": "Project"
+    },
+    "HavRate (MSIX Package)": {
+      "commandName": "MsixPackage"
+    }
+  }
+}

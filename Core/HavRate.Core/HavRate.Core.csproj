@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64;ARM64;x86</Platforms>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>HavRate.Core</RootNamespace>
+    <AssemblyName>HavRate.Core</AssemblyName>
+    <Version>1.0.0</Version>
+    <Description>Shared offline high-precision calculation engine, skin catalog, and state store for HavRate Windows editions.</Description>
+  </PropertyGroup>
+
+</Project>

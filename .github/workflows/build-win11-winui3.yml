@@ -1,0 +1,114 @@
+name: Build Windows 11 (WinUI 3 x64 & ARM64)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test-core:
+    name: Core Unit Tests & Spec Vectors
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run HavRate.Core.Tests
+        shell: pwsh
+        run: dotnet test Core/HavRate.Core.Tests/HavRate.Core.Tests.csproj -c Release --verbosity normal
+
+  build-win11-portable:
+    name: Win11 Unpackaged Portable (${{ matrix.arch }})
+    needs: test-core
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            rid: win-x64
+          - arch: ARM64
+            rid: win-arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore for ${{ matrix.rid }}
+        shell: pwsh
+        run: dotnet restore Win11-WinUI3/HavRate.WinUI3/HavRate.WinUI3.csproj -r ${{ matrix.rid }}
+
+      - name: Publish Self-Contained Unpackaged (${{ matrix.arch }})
+        shell: pwsh
+        run: |
+          dotnet publish Win11-WinUI3/HavRate.WinUI3/HavRate.WinUI3.csproj `
+            -c Release `
+            -p:PublishProfile=${{ matrix.rid }} `
+            -o dist/HavRate-Win11-Portable-${{ matrix.arch }}
+
+      - name: Zip Portable Bundle
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist/HavRate-Win11-Portable-${{ matrix.arch }}/*" -DestinationPath "dist/HavRate-Win11-WinUI3-Portable-${{ matrix.arch }}.zip" -Force
+
+      - name: Upload Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HavRate-Win11-WinUI3-Portable-${{ matrix.arch }}
+          path: dist/HavRate-Win11-WinUI3-Portable-${{ matrix.arch }}.zip
+
+  build-win11-msix:
+    name: Win11 Packaged MSIX (${{ matrix.arch }})
+    needs: test-core
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            rid: win-x64
+          - arch: ARM64
+            rid: win-arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore Solution (${{ matrix.arch }})
+        shell: pwsh
+        run: |
+          msbuild HavRate.Windows.sln `
+            /t:Restore `
+            /p:Configuration=Release-MSIX `
+            /p:Platform=${{ matrix.arch }}
+
+      - name: Build MSIX Package (${{ matrix.arch }})
+        shell: pwsh
+        run: |
+          msbuild HavRate.Windows.sln `
+            /p:Configuration=Release-MSIX `
+            /p:Platform=${{ matrix.arch }} `
+            /p:GenerateAppxPackageOnBuild=true `
+            /p:AppxPackageSigningEnabled=false `
+            /p:AppxPackageDir="AppPackages\${{ matrix.arch }}\"
+
+      - name: Upload MSIX Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HavRate-Win11-WinUI3-MSIX-${{ matrix.arch }}
+          path: Win11-WinUI3/HavRate.WinUI3/AppPackages/${{ matrix.arch }}/**/*.msix
