@@ -38,6 +38,15 @@ public sealed partial class SettingsPage : Page
         SyncFromStore();
     }
 
+    private void SettingsScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        double available = Math.Max(0, Math.Floor(e.NewSize.Width) - ViewportGrid.Padding.Left - ViewportGrid.Padding.Right);
+        if (available > 0)
+        {
+            ContentStack.Width = Math.Min(available, 860);
+        }
+    }
+
     private void StartPageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isSyncing) return;

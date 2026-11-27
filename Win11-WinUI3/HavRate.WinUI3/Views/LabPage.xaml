@@ -5,8 +5,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:HavRate.WinUI3.Controls">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="860" HorizontalAlignment="Stretch" Padding="28,20,28,36" Spacing="16">
+    <ScrollViewer
+        x:Name="LabScrollViewer"
+        HorizontalScrollMode="Disabled"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        SizeChanged="LabScrollViewer_SizeChanged">
+        <Grid
+            x:Name="ViewportGrid"
+            HorizontalAlignment="Stretch"
+            Padding="28,20,28,36">
+            <StackPanel x:Name="ContentStack" HorizontalAlignment="Center" Spacing="16">
             <StackPanel Spacing="2">
                 <TextBlock
                     Text="实验室"
@@ -64,5 +73,6 @@
                 </controls:SettingsCard>
             </StackPanel>
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

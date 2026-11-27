@@ -56,7 +56,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Left Scrollable Configuration Stack -->
-            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Column="0" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="14" Padding="0,4,6,28">
                     <!-- Section 1: Input Parameters -->
                     <Border Style="{StaticResource FluentCardStyle}" Padding="18,16">
@@ -427,7 +427,7 @@
             </ScrollViewer>
 
             <!-- Right Sticky Fluent Result Panel (Wide Mode) -->
-            <ScrollViewer x:Name="WideResultPane" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer x:Name="WideResultPane" Grid.Column="1" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <Border Style="{StaticResource FluentCardStyle}" Margin="0,4,0,28" VerticalAlignment="Top">
                     <StackPanel Spacing="16">
                         <StackPanel Spacing="4">

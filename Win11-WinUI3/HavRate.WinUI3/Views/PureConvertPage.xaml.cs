@@ -41,24 +41,31 @@ public sealed partial class PureConvertPage : Page
         SyncFromStore();
     }
 
-    private void Page_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void PureScrollViewer_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        bool isWide = e.NewSize.Width >= 700;
+        ViewportGrid.MinHeight = Math.Max(0, Math.Floor(e.NewSize.Height) - 1);
+
+        double availableWidth = Math.Max(0, Math.Floor(e.NewSize.Width) - ViewportGrid.Padding.Left - ViewportGrid.Padding.Right);
+        if (availableWidth <= 0) return;
+
+        bool isWide = availableWidth >= 720;
         if (isWide)
         {
+            LayoutRoot.Width = Math.Min(availableWidth, 920);
+            LayoutRoot.ColumnSpacing = 24;
             LeftColumn.Width = new GridLength(1, GridUnitType.Star);
             RightColumn.Width = new GridLength(1, GridUnitType.Star);
-            Grid.SetRow(ResultPane, 0);
+            Grid.SetRow(ResultPane, 1);
             Grid.SetColumn(ResultPane, 1);
-            LayoutRoot.MaxWidth = 960;
         }
         else
         {
+            LayoutRoot.Width = Math.Min(availableWidth, 520);
+            LayoutRoot.ColumnSpacing = 0;
             LeftColumn.Width = new GridLength(1, GridUnitType.Star);
             RightColumn.Width = new GridLength(0);
-            Grid.SetRow(ResultPane, 1);
+            Grid.SetRow(ResultPane, 2);
             Grid.SetColumn(ResultPane, 0);
-            LayoutRoot.MaxWidth = 540;
         }
     }
 
