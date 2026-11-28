@@ -271,7 +271,7 @@ public sealed partial class SettingsPage : Page
                 ("遵循 Windows 11 Fluent 2 设计规范", "采用原生 WinUI 3 与 Mica 云母背景、沉浸式标题栏、左侧可折叠导航、SettingsCard / Expander 分层卡片，完整支持浅色 / 深色 / 跟随系统与系统强调色。"),
                 ("原生双架构兼容（x64 & ARM64）", "零非托管 x86 第三方依赖，原生编译支持 Windows 11 x64 与 Windows 11 on ARM64，同时提供独立便携版与 MSIX 打包形态。"),
                 ("高精度离线折算与进阶备注", "与 Apple / Android 端共享一致的精确十进制折算算法与皮肤目录，支持纯币折算、进阶折算、底部 Acrylic 悬浮结果栏、可搜索历史与全局键盘快捷键。"),
-                ("窗口置顶（Always-on-Top）", "标题栏一键置顶或按 Ctrl+Shift+T，方便对照交易聊天窗口实时算价。")
+                ("窗口置顶（Always-on-Top）", "在左侧导航栏左下角一键置顶或按 Ctrl+Shift+T，方便对照交易聊天窗口实时算价。")
             };
 
             foreach (var (title, desc) in highlights)
@@ -403,9 +403,8 @@ public sealed partial class SettingsPage : Page
             ClearHistoryButton.Content = historyCount == 0 ? "清空历史" : $"清空历史 ({historyCount})";
             ClearHistoryButton.IsEnabled = historyCount > 0;
 
-            AboutVersionSubtitle.Text = $"版本 V{WindowsSettingsStorage.AppVersionLabel} · Windows 11 原生版 (WinUI 3)";
-            AboutBuildBadge.Text = WindowsSettingsStorage.ArchitectureLabel;
-            RuntimeInfoText.Text = $"Windows {WindowsSettingsStorage.ArchitectureLabel} · {WindowsSettingsStorage.PackagingModeLabel}";
+            AboutVersionSubtitle.Text = $"版本 V{WindowsSettingsStorage.AppVersionLabel}";
+            RuntimeArchText.Text = WindowsSettingsStorage.ArchitectureLabel;
         }
         finally
         {

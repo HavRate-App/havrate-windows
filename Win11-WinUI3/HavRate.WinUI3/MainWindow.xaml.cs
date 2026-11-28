@@ -28,9 +28,7 @@ public sealed partial class MainWindow : Window
 
         WindowHelper.ConfigureMainWindow(this);
         ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBarDragArea);
-
-        TitleBarTagText.Text = $"Win11 · {WindowsSettingsStorage.ArchitectureLabel}";
+        SetTitleBar(AppTitleBar);
 
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.4) };
         _toastTimer.Tick += (_, _) =>
@@ -39,9 +37,11 @@ public sealed partial class MainWindow : Window
             ToastInfoBar.IsOpen = false;
         };
 
-        RootGrid.ActualThemeChanged += (_, _) => ThemeHelper.UpdateTitleBarColors(this, RootGrid.ActualTheme);
-        AppTitleBar.Loaded += (_, _) => SyncTitleBarInsets();
-        AppTitleBar.SizeChanged += (_, _) => SyncTitleBarInsets();
+        RootGrid.ActualThemeChanged += (_, _) =>
+        {
+            ThemeHelper.UpdateTitleBarColors(this, RootGrid.ActualTheme);
+            SyncPinTopVisuals();
+        };
         _store.StateChanged += Store_StateChanged;
         _store.ThemeChanged += Store_ThemeChanged;
         _toast.MessageRequested += Toast_MessageRequested;
@@ -49,19 +49,8 @@ public sealed partial class MainWindow : Window
 
         ThemeHelper.ApplyTheme(this, RootGrid, _store.ThemeMode);
         SyncBadges();
+        SyncPinTopVisuals();
         NavigateTo(_store.CurrentDestination, animate: false);
-    }
-
-    private void SyncTitleBarInsets()
-    {
-        if (!Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported()) return;
-        double scale = AppTitleBar.XamlRoot?.RasterizationScale ?? 1.0;
-        if (scale <= 0) scale = 1.0;
-        double rightInsetDip = AppWindow.TitleBar.RightInset / scale;
-        if (rightInsetDip > 0)
-        {
-            RightPaddingColumn.Width = new GridLength(rightInsetDip);
-        }
     }
 
     private void MainWindow_Closed(object sender, WindowEventArgs args)
@@ -75,6 +64,7 @@ public sealed partial class MainWindow : Window
     private void Store_ThemeChanged(object? sender, EventArgs e)
     {
         ThemeHelper.ApplyTheme(this, RootGrid, _store.ThemeMode);
+        SyncPinTopVisuals();
     }
 
     private void Store_StateChanged(object? sender, EventArgs e)
@@ -102,6 +92,14 @@ public sealed partial class MainWindow : Window
         int labCount = _store.ActiveLabFeatureCount;
         LabBadge.Value = labCount;
         LabBadge.Visibility = labCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void NavView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer == NavItemPinTop)
+        {
+            ToggleAlwaysOnTop();
+        }
     }
 
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -163,18 +161,29 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void PinTopToggle_Click(object sender, RoutedEventArgs e)
-    {
-        ToggleAlwaysOnTop();
-    }
-
     private void ToggleAlwaysOnTop()
     {
         _isAlwaysOnTop = WindowHelper.SetAlwaysOnTop(this, !_isAlwaysOnTop);
-        PinTopToggle.IsChecked = _isAlwaysOnTop;
-        PinTopIcon.Glyph = _isAlwaysOnTop ? "\uE77A" : "\uE718";
-        ToolTipService.SetToolTip(PinTopToggle, _isAlwaysOnTop ? "取消窗口置顶 (Ctrl+Shift+T)" : "窗口置顶 (Ctrl+Shift+T)");
+        SyncPinTopVisuals();
         _toast.Show(_isAlwaysOnTop ? "已开启窗口置顶" : "已取消窗口置顶", ToastKind.Informational);
+    }
+
+    private void SyncPinTopVisuals()
+    {
+        NavItemPinTop.Content = _isAlwaysOnTop ? "已置顶" : "窗口置顶";
+        PinTopIcon.Glyph = _isAlwaysOnTop ? "\uE77A" : "\uE718";
+        PinTopBadge.Visibility = _isAlwaysOnTop ? Visibility.Visible : Visibility.Collapsed;
+        if (_isAlwaysOnTop)
+        {
+            PinTopIcon.Foreground = ThemeHelper.GetThemeBrush(RootGrid, "AccentTextFillColorPrimaryBrush");
+        }
+        else
+        {
+            PinTopIcon.ClearValue(IconElement.ForegroundProperty);
+        }
+        ToolTipService.SetToolTip(
+            NavItemPinTop,
+            _isAlwaysOnTop ? "取消窗口置顶 (Ctrl+Shift+T)" : "窗口置顶 (Ctrl+Shift+T)");
     }
 
     // Keyboard Shortcuts

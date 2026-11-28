@@ -341,20 +341,12 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <controls:HavocBrandLogo Grid.Column="0" Width="28" Height="31" VerticalAlignment="Center" />
                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="哈夫币折算器" FontSize="14" FontWeight="SemiBold" />
                                 <TextBlock x:Name="AboutVersionSubtitle" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
-                            <TextBlock
-                                x:Name="AboutBuildBadge"
-                                Grid.Column="2"
-                                FontSize="12"
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Margin="8,0,4,0" />
                         </Grid>
                     </Expander.Header>
                     <StackPanel Spacing="12" Padding="4">
@@ -363,19 +355,8 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="运行模式" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="纯本地离线（零联网、零追踪）" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                        </Grid>
-
-                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="架构与分发形态" VerticalAlignment="Center" />
-                            <TextBlock x:Name="RuntimeInfoText" Grid.Column="1" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="运行架构" VerticalAlignment="Center" />
+                            <TextBlock x:Name="RuntimeArchText" Grid.Column="1" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                         </Grid>
 
                         <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />

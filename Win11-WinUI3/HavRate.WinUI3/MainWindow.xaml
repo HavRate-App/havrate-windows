@@ -28,53 +28,22 @@
             <KeyboardAccelerator Key="T" Modifiers="Control,Shift" Invoked="Shortcut_ToggleAlwaysOnTop" />
         </Grid.KeyboardAccelerators>
 
-        <!-- Custom Extended Fluent Title Bar -->
-        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="44">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition x:Name="RightPaddingColumn" Width="138" />
-            </Grid.ColumnDefinitions>
-
-            <!-- Draggable Title Region -->
-            <Grid
-                x:Name="AppTitleBarDragArea"
-                Grid.Column="0"
-                Background="Transparent"
-                Padding="16,0,12,0">
-                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <controls:HavocBrandLogo Width="16" Height="18" VerticalAlignment="Center" />
-                    <TextBlock
-                        Text="哈夫币折算器"
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                        VerticalAlignment="Center" />
-                    <TextBlock
-                        x:Name="TitleBarTagText"
-                        Text="Win11"
-                        FontSize="11"
-                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                        VerticalAlignment="Center" />
-                </StackPanel>
-            </Grid>
-
-            <!-- Interactive Always-on-Top Pin Button (kept outside drag area so clicks always work) -->
-            <ToggleButton
-                x:Name="PinTopToggle"
-                Grid.Column="1"
-                Width="34"
-                Height="30"
-                Padding="0"
-                Margin="4,0,6,0"
-                VerticalAlignment="Center"
-                CornerRadius="4"
-                Background="Transparent"
-                BorderThickness="0"
-                ToolTipService.ToolTip="窗口置顶 (Ctrl+Shift+T)"
-                Click="PinTopToggle_Click">
-                <FontIcon x:Name="PinTopIcon" Glyph="&#xE718;" FontSize="13" />
-            </ToggleButton>
+        <!-- Pure Minimal Native Fluent Title Bar -->
+        <Grid
+            x:Name="AppTitleBar"
+            Grid.Row="0"
+            Height="44"
+            Background="Transparent"
+            Padding="16,0,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <controls:HavocBrandLogo Width="16" Height="18" VerticalAlignment="Center" />
+                <TextBlock
+                    Text="哈夫币折算器"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                    VerticalAlignment="Center" />
+            </StackPanel>
         </Grid>
 
         <!-- Fluent 2 NavigationView -->
@@ -87,6 +56,7 @@
             ExpandedModeThresholdWidth="920"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
+            ItemInvoked="NavView_ItemInvoked"
             SelectionChanged="NavView_SelectionChanged">
 
             <NavigationView.MenuItems>
@@ -113,6 +83,21 @@
             </NavigationView.MenuItems>
 
             <NavigationView.FooterMenuItems>
+                <NavigationViewItem
+                    x:Name="NavItemPinTop"
+                    Content="窗口置顶"
+                    SelectsOnInvoked="False"
+                    ToolTipService.ToolTip="窗口置顶 (Ctrl+Shift+T)">
+                    <NavigationViewItem.Icon>
+                        <FontIcon x:Name="PinTopIcon" Glyph="&#xE718;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="PinTopBadge" Visibility="Collapsed" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+
+                <NavigationViewItemSeparator />
+
                 <NavigationViewItem x:Name="NavItemLab" Content="实验室" Tag="Lab" ToolTipService.ToolTip="实验室 (Ctrl+4)">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE9D9;" />
