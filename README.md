@@ -49,7 +49,16 @@
 
 ---
 
-## 快速构建与运行
+## 快速开始与下载
+
+### 下载预编译安装包（推荐）
+前往本仓库的 **[Releases](https://github.com/HavRate-App/havrate-windows/releases)** 页面：
+- **x64 电脑（Intel / AMD）**：下载 `HavRate-*-Windows-x64-Portable.zip`，解压后双击 `HavRate.exe` 即可使用（无需额外安装运行时）；
+- **Windows on ARM64**：下载 `HavRate-*-Windows-ARM64-Portable.zip`，解压后双击 `HavRate.exe` 即可使用。
+
+---
+
+## 从源码构建与运行
 
 ### 环境要求
 - Windows 10 1809+ 或 Windows 11（x64 / ARM64）

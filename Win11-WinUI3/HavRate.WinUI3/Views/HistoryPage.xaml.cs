@@ -5,6 +5,7 @@ using HavRate.Core.Models;
 using HavRate.Core.Store;
 using HavRate.WinUI3.Helpers;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
@@ -226,6 +227,7 @@ public sealed partial class HistoryPage : Page
                 BorderThickness = new Thickness(0)
             };
             ToolTipService.SetToolTip(copyRemarkBtn, "复制备注");
+            AutomationProperties.SetName(copyRemarkBtn, "复制备注");
             copyRemarkBtn.Click += (_, _) => CopyRemark(captured);
             actionsPanel.Children.Add(copyRemarkBtn);
 
@@ -237,6 +239,7 @@ public sealed partial class HistoryPage : Page
                 BorderThickness = new Thickness(0)
             };
             ToolTipService.SetToolTip(deleteBtn, "删除此条");
+            AutomationProperties.SetName(deleteBtn, "删除此条");
             deleteBtn.Click += (_, _) => DeleteEntry(captured);
             actionsPanel.Children.Add(deleteBtn);
 

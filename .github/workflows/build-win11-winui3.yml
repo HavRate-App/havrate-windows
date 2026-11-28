@@ -1,11 +1,15 @@
-name: Build Windows 11 (WinUI 3 x64 & ARM64)
+name: Build & Release Windows 11 (WinUI 3 x64 & ARM64)
 
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test-core:
@@ -113,3 +117,52 @@ jobs:
           name: HavRate-Win11-WinUI3-MSIX-${{ matrix.arch }}
           path: Win11-WinUI3/HavRate.WinUI3/AppPackages/${{ matrix.arch }}/**/*.msix
           compression-level: 9
+
+  publish-release:
+    name: Create GitHub Release (${{ github.ref_name }})
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ build-win11-portable, build-win11-msix ]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+
+      - name: Package Release Assets & Publish Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $ver = $env:TAG_NAME.TrimStart('v')
+          New-Item -ItemType Directory -Force -Path release-out | Out-Null
+
+          $x64Zip = "release-out/HavRate-$ver-Windows-x64-Portable.zip"
+          $arm64Zip = "release-out/HavRate-$ver-Windows-ARM64-Portable.zip"
+          Compress-Archive -Path "release-artifacts/HavRate-Win11-WinUI3-Portable-x64/*" -DestinationPath $x64Zip -CompressionLevel Optimal -Force
+          Compress-Archive -Path "release-artifacts/HavRate-Win11-WinUI3-Portable-ARM64/*" -DestinationPath $arm64Zip -CompressionLevel Optimal -Force
+
+          $x64MsixSrc = Get-ChildItem "release-artifacts/HavRate-Win11-WinUI3-MSIX-x64" -Recurse -Filter "*.msix" | Select-Object -First 1
+          $arm64MsixSrc = Get-ChildItem "release-artifacts/HavRate-Win11-WinUI3-MSIX-ARM64" -Recurse -Filter "*.msix" | Select-Object -First 1
+
+          $x64Msix = "release-out/HavRate-$ver-Windows-x64-unsigned.msix"
+          $arm64Msix = "release-out/HavRate-$ver-Windows-ARM64-unsigned.msix"
+          Copy-Item $x64MsixSrc.FullName $x64Msix -Force
+          Copy-Item $arm64MsixSrc.FullName $arm64Msix -Force
+
+          $notesTemplate = Get-Content ".github/release-notes.md" -Raw -Encoding UTF8
+          $notes = $notesTemplate.Replace("{{VERSION}}", $ver)
+          $notesPath = "release-out/release-notes.md"
+          [System.IO.File]::WriteAllText($notesPath, $notes, [System.Text.UTF8Encoding]::new($false))
+
+          gh release create $env:TAG_NAME `
+            $x64Zip `
+            $arm64Zip `
+            $x64Msix `
+            $arm64Msix `
+            --title $env:TAG_NAME `
+            --notes-file $notesPath
