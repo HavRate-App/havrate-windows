@@ -26,7 +26,7 @@
                     FontWeight="SemiBold"
                     Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                 <TextBlock
-                    Text="配置皮肤、保险、特勤处与特殊物品，实时生成结构化交易备注"
+                    Text="配置皮肤、保险、特勤处与特殊物品"
                     FontSize="12"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>

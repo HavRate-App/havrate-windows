@@ -50,7 +50,6 @@
                         <TextBlock
                             Text="现金不够使？在这算算吧！"
                             FontSize="13"
-                            FontStyle="Italic"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </StackPanel>
